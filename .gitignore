@@ -1,14 +1,5 @@
-__pycache__/
-*.pyc
-venv/
-.venv/
-.build-venv/
-build/
-dist/
-*.spec
+target/
+cache/
 *.log
 *config*.json
-*-data/
-*_cfg.json
-*favorites*.json
-portfolio.json
+

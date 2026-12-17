@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>DraveCodex</title>
+<style>
+  :root{ --bg:#0e0e11; --panel:#16161b; --panel2:#1d1d24; --line:#2b2b34; --line2:#464754; --txt:#f1f2f5; --mute:#c9ccd6; --accent:#8bb8e6; --on:#08131f; --sel:#26323f; --bad:#ff8a80; --gold:#e3b04b; }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--txt);font:17px/1.45 'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .kop{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .kop img{width:38px;height:38px;border-radius:9px}
+  .kop h1{font-size:22px;margin:0}
+  .kop .ver{color:var(--mute);font-size:13px}
+  .sp{flex:1}
+  .btn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;cursor:pointer;font-size:15.5px;white-space:nowrap}
+  .btn:hover{border-color:var(--accent)}
+  .btn.hoofd{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+  .btn.rood:hover{border-color:var(--bad);color:var(--bad)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .main{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+  /* zijbalk */
+  .zij{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0}
+  .zij input,.zij select{width:100%;background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:16.5px}
+  .zij .nieuw{width:100%;padding:11px;font-size:17px}
+  .lijst{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none;min-height:0}
+  .lijst li{display:flex;align-items:center;gap:8px;padding:10px 10px;border-radius:9px;cursor:pointer;border-left:4px solid transparent;margin-bottom:2px}
+  .lijst li:hover{background:#23232c}
+  .lijst li.on{background:var(--sel);border-left-color:var(--accent)}
+  .lijst li.on .lt{color:#fff;font-weight:700}
+  .lijst .lt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+  .leeg{color:var(--mute);padding:14px 6px}
+  .badge{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:#2a2a33;color:var(--mute);white-space:nowrap}
+  .c-NPC{background:#3a2a4d;color:#e2cdfa} .c-Locatie{background:#1f3b2e;color:#b9f0cf} .c-Item{background:#433418;color:#f6d79a}
+  .c-Sessie{background:#1d3147;color:#bfdcfa} .c-Lore{background:#47232a;color:#ffc4cc} .c-Overig{background:#2c2c34;color:#d8d8e0}
+  /* werkvlak */
+  .werk{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .balk{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .balk input{flex:1;min-width:200px;background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:9px 12px;font-size:22px;font-weight:700}
+  .balk select{background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font-size:16.5px}
+  .seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+  .seg button{background:var(--panel2);border:none;border-right:1px solid var(--line2);padding:9px 14px;cursor:pointer}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--accent);color:var(--on);font-weight:700}
+  .vlak{flex:1;min-height:0;overflow:auto;padding:16px 22px}
+  textarea{width:100%;height:100%;min-height:300px;resize:none;background:#0b0b0e;border:1px solid var(--line2);border-radius:12px;padding:14px 16px;font:19px/1.55 'Segoe UI',system-ui,sans-serif;outline:none}
+  textarea:focus{border-color:var(--accent)}
+  .lees{max-width:900px;font-size:19.5px;line-height:1.6}
+  .lees h1,.lees h2,.lees h3,.lees h4{line-height:1.25;margin:1.1em 0 .4em}
+  .lees h1{font-size:32px} .lees h2{font-size:26px;color:var(--accent)} .lees h3{font-size:22px}
+  .lees p{margin:.5em 0}
+  .lees ul,.lees ol{margin:.4em 0;padding-left:1.5em}
+  .lees blockquote{border-left:4px solid var(--gold);margin:.6em 0;padding:.2em 0 .2em 14px;color:var(--mute);font-style:italic}
+  .lees code{background:#0b0b0e;border:1px solid var(--line2);border-radius:6px;padding:1px 6px}
+  .lees hr{border:none;border-top:1px solid var(--line2);margin:1em 0}
+  .lees a{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .lees a.wiki{font-weight:700;text-decoration:none;border-bottom:2px solid var(--accent)}
+  .lees a.mis{color:var(--bad);border-bottom:2px dashed var(--bad)}
+  .lees .titel{font-size:34px;font-weight:800;margin:0 0 6px}
+  .lees .leegtekst{color:var(--mute);font-style:italic}
+  .terug{margin-top:26px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:900px}
+  .terug h4{margin:0 0 8px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+  .terug .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:16px}
+  .chip:hover{border-color:var(--accent)}
+  .welkom{color:var(--mute);font-size:20px;text-align:center;margin-top:12vh}
+  .welkom b{color:var(--txt)}
+  .voet{display:flex;gap:12px;align-items:center;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+  .voet a{color:var(--accent);cursor:pointer}
+  .voet .pad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .zoom button{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:2px 10px;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line2);border-radius:14px;max-width:660px;width:92%;max-height:86vh;overflow:auto;padding:18px 22px;font-size:17px}
+  .sheet h2{margin:0 0 10px}
+  .sheet code{background:#0b0b0e;border:1px solid var(--line2);border-radius:6px;padding:1px 6px}
+  .sheet .knoppen{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .sheet label{display:flex;gap:10px;align-items:center;margin:8px 0}
+  .sheet select{background:#0b0b0e;border:1px solid var(--line2);border-radius:9px;padding:7px 10px}
+  .kiezer input{width:100%;background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:11px 14px;font-size:19px;margin-bottom:10px}
+  .kiezer ul{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto}
+  .kiezer li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;cursor:pointer;font-size:19px;border-left:4px solid transparent}
+  .kiezer li .lt{flex:1}
+  .kiezer li:hover{background:#23232c}
+  .kiezer li.on{background:var(--sel);border-left-color:var(--accent);color:#fff;font-weight:700}
+  .kiezer li.nw{color:var(--accent);font-weight:700}
+  .kiezer .hint{color:var(--mute);font-size:15px;margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:var(--accent);color:var(--on);font-weight:700;padding:10px 18px;border-radius:10px;display:none;z-index:10}
+  .bezig{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:11;font-size:22px;font-weight:700}
+  @media (max-width:820px){ .main{grid-template-columns:240px minmax(0,1fr)} .kop .ver{display:none} }
+</style>
+</head>
+<body>
+<div class="kop">
+  <img id="logo" alt=""><h1>DraveCodex</h1><span class="ver" id="ver"></span><span class="sp"></span>
+  <button class="btn" id="bMap" data-t="map"></button>
+  <button class="btn" id="bOpenMap" data-t="openmap"></button>
+  <button class="btn" id="bPdf" data-t="pdf"></button>
+  <button class="btn" id="bSet" data-t="settings"></button>
+  <button class="btn" id="bGids" data-t="guide"></button>
+  <button class="btn" id="bOver" data-t="about"></button>
+</div>
+<div class="main">
+  <div class="zij">
+    <button class="btn hoofd nieuw" id="bNieuw" data-t="new"></button>
+    <input type="text" id="zoek" data-tp="search">
+    <select id="filter"></select>
+    <ul class="lijst" id="lijst"></ul>
+  </div>
+  <div class="werk">
+    <div class="balk" id="balk">
+      <input type="text" id="titel" data-tp="title">
+      <select id="cat"></select>
+      <div class="seg"><button id="mLees" data-t="read"></button><button id="mBewerk" data-t="edit"></button></div>
+      <button class="btn" id="bLink" data-t="linkbtn"></button>
+      <button class="btn hoofd" id="bSave" data-t="save"></button>
+      <button class="btn rood" id="bDel" data-t="delete"></button>
+    </div>
+    <div class="vlak" id="vlak"></div>
+  </div>
+</div>
+<div class="voet">
+  <span id="tel"></span><span class="pad" id="pad"></span><span class="sp"></span>
+  <span class="zoom"><button id="zMin">A&minus;</button> <button id="zPlus">A+</button></span>
+  <a id="don" data-t="donate"></a>
+</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div class="bezig" id="bezig"></div>
+
+<script>
+const cfg = window.__dcCfg || {version:'1.0.0', sysnl:true};
+const $ = id => document.getElementById(id);
+const send = (cmd, extra) => { try { window.ipc.postMessage(JSON.stringify(Object.assign({cmd}, extra||{}))); } catch(_) {} };
+const CATS = ['NPC','Locatie','Item','Sessie','Lore','Overig'];
+let EN = cfg.lang==='en' ? true : cfg.lang==='nl' ? false : !cfg.sysnl;
+
+const TX = {
+  map:['Map kiezen','Choose folder'], openmap:['Map openen','Open folder'], pdf:['PDF maken','Make PDF'],
+  settings:['Instellingen','Settings'], guide:['Snelgids','Quick guide'], about:['Over','About'],
+  new:['+ Nieuwe pagina','+ New page'], search:['Zoeken\u2026','Search\u2026'], allcats:['Alle categorie\u00ebn','All categories'],
+  title:['Titel van de pagina','Page title'], read:['Lezen','Read'], edit:['Bewerken','Edit'], save:['Opslaan','Save'], delete:['Verwijderen','Delete'],
+  donate:['Donatie','Donate'], pages:["pagina's",'pages'], page:['pagina','page'],
+  nopages:["Nog geen pagina's. Klik op \u2018+ Nieuwe pagina\u2019.","No pages yet. Click \u2018+ New page\u2019."],
+  nofind:['Niets gevonden.','Nothing found.'],
+  welcome:['Kies links een pagina, of maak een <b>nieuwe pagina</b>.','Pick a page on the left, or make a <b>new page</b>.'],
+  untitled:['Naamloos','Untitled'], emptybody:['Deze pagina is nog leeg. Klik op \u2018Bewerken\u2019 om te schrijven.','This page is still empty. Click \u2018Edit\u2019 to write.'],
+  backlinks:['Wie verwijst hierheen?','What links here?'], nobacklinks:['Nog geen andere pagina verwijst hierheen.','No other page links here yet.'],
+  unsaved:['Niet-opgeslagen wijzigingen','Unsaved changes'], askSave:['Wil je de wijzigingen opslaan?','Do you want to save your changes?'],
+  dosave:['Opslaan','Save'], nosave:['Niet opslaan','Don\u2019t save'], cancel:['Annuleren','Cancel'], close:['Sluiten','Close'],
+  missing:['Deze pagina bestaat nog niet:','This page does not exist yet:'], create:['Aanmaken','Create'],
+  needtitle:['Geef de pagina eerst een titel.','Give the page a title first.'], saved:['Opgeslagen.','Saved.'],
+  relink:['Titel veranderd','Title changed'],
+  relinkq:['Andere pagina\u2019s verwijzen nog naar de oude titel. Zal ik die links ook aanpassen?','Other pages still link to the old title. Shall I update those links too?'],
+  yes:['Ja, aanpassen','Yes, update'], no:['Nee','No'],
+  pdfTitle:['PDF maken','Make PDF'], pdfAll:['Alle pagina\u2019s','All pages'], pdfShown:['Alleen wat nu in de lijst staat','Only what the list shows now'],
+  pdfMake:['PDF maken','Make PDF'], pdfBusy:['PDF wordt gemaakt\u2026','Making PDF\u2026'], pdfNone:['Er zijn geen pagina\u2019s om te printen.','There are no pages to print.'],
+  contents:['Inhoud','Contents'], madeWith:['Gemaakt met DraveCodex','Made with DraveCodex'],
+  lang:['Taal:','Language:'], auto:['Automatisch (Windows)','Automatic (Windows)'], dutch:['Nederlands','Dutch'], english:['Engels','English'],
+  upd:['Zoek bij het starten naar een nieuwe versie','Check for a new version at start-up'],
+  updNew:['Nieuwe versie beschikbaar','New version available'], updDl:['Downloaden','Download'], updNever:['Niet meer vragen','Don\u2019t ask again'], later:['Later','Later'],
+  template:['Sjabloon invullen','Insert template'],
+  linkbtn:['\u{1F517} Verwijzen naar\u2026','\u{1F517} Link to\u2026'], linkTitle:['Verwijzen naar welke pagina?','Link to which page?'],
+  linkSearch:['Typ om te zoeken\u2026','Type to search\u2026'], linkNew:['+ Nieuwe pagina:','+ New page:'],
+  linkHint:['Pijltjes om te kiezen, Enter om te plaatsen. Je kunt ook zelf [[ typen.','Arrows to choose, Enter to insert. You can also type [[ yourself.'],
+  linkNone:['Nog geen andere pagina\u2019s. Typ een naam voor een nieuwe.','No other pages yet. Type a name for a new one.'],
+};
+const T = k => (TX[k] ? TX[k][EN?1:0] : k);
+const CATN = {NPC:['NPC','NPC'],Locatie:['Locatie','Location'],Item:['Item','Item'],Sessie:['Sessie','Session'],Lore:['Lore','Lore'],Overig:['Overig','Other']};
+const catNaam = c => (CATN[c] ? CATN[c][EN?1:0] : c);
+const SJABLOON = {
+  NPC:[['Wie is het?','Uiterlijk','Karakter','Wat wil hij of zij?','Geheimen','Komt voor in'],['Who is it?','Looks','Personality','What do they want?','Secrets','Appears in']],
+  Locatie:[['Waar ligt het?','Hoe ziet het eruit?','Wie woont of werkt er?','Wat is er te vinden?','Geruchten'],['Where is it?','What does it look like?','Who lives or works there?','What can be found there?','Rumours']],
+  Item:[['Wat is het?','Wat kan het?','Waar komt het vandaan?','Wie heeft het nu?'],['What is it?','What can it do?','Where does it come from?','Who has it now?']],
+  Sessie:[['Datum','Wie waren er?','Wat gebeurde er?','Belangrijke momenten','Volgende keer'],['Date','Who was there?','What happened?','Key moments','Next time']],
+  Lore:[['Het verhaal','Wie weten ervan?','Verbonden met'],['The story','Who knows about it?','Connected to']],
+};
+const sjabloon = c => SJABLOON[c] ? SJABLOON[c][EN?1:0].map(k=>'## '+k+'\n\n').join('') : '';
+
+/* ---------------- staat ---------------- */
+let PAGES = [], MAP = '', CUR = null; // CUR = {slug,title,cat,body} (slug '' = nieuw)
+let MODE = 'read', DIRTY = false;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = s => String(s||'').trim().toLowerCase();
+const byTitle = t => PAGES.find(p => norm(p.title)===norm(t));
+const sortPages = a => a.slice().sort((x,y)=>x.title.localeCompare(y.title, undefined, {sensitivity:'base', numeric:true}));
+
+/* ---------------- markdown (klein, eigen) ---------------- */
+const INL = /(\*\*([^*]+?)\*\*)|(\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\])|(\[([^\]]+?)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\))|(`([^`]+?)`)|(\*([^*\s][^*]*?)\*)|((?<![\w])_([^_]+?)_(?![\w]))|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g;
+function runs(txt){
+  const out=[]; let last=0, m; INL.lastIndex=0;
+  while((m=INL.exec(txt))){
+    if(m.index>last) out.push({t:txt.slice(last,m.index)});
+    if(m[1]) out.push({t:m[2],b:1});
+    else if(m[3]) out.push({t:(m[5]||m[4]).trim(),wiki:m[4].trim()});
+    else if(m[6]) out.push({t:m[7],url:m[8]});
+    else if(m[9]) out.push({t:m[10],code:1});
+    else if(m[11]) out.push({t:m[12],i:1});
+    else if(m[13]) out.push({t:m[14],i:1});
+    else if(m[15]) out.push({t:m[15],url:m[15]});
+    last=INL.lastIndex;
+  }
+  if(last<txt.length) out.push({t:txt.slice(last)});
+  return out;
+}
+function blocks(md){
+  const L=String(md||'').replace(/\r\n/g,'\n').split('\n'), B=[]; let para=[];
+  const flush=()=>{ if(para.length){ B.push({k:'p',t:para.join(' ')}); para=[]; } };
+  for(const raw of L){
+    const l=raw.replace(/\s+$/,''); let m;
+    if(!l.trim()){ flush(); continue; }
+    if((m=l.match(/^(#{1,6})\s+(.*)$/))){ flush(); B.push({k:'h',n:m[1].length,t:m[2]}); }
+    else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){ flush(); B.push({k:'hr'}); }
+    else if((m=l.match(/^\s*[-*+]\s+(.*)$/))){ flush(); B.push({k:'li',t:m[1]}); }
+    else if((m=l.match(/^\s*(\d+)[.)]\s+(.*)$/))){ flush(); B.push({k:'ol',n:+m[1],t:m[2]}); }
+    else if((m=l.match(/^\s*>\s?(.*)$/))){ flush(); B.push({k:'q',t:m[1]}); }
+    else para.push(l.trim());
+  }
+  flush(); return B;
+}
+function runsHtml(t){
+  return runs(t).map(r=>{
+    const s=esc(r.t);
+    if(r.wiki){ const has=!!byTitle(r.wiki); return `<a class="wiki${has?'':' mis'}" data-wiki="${esc(r.wiki)}">${s}</a>`; }
+    if(r.url) return `<a data-url="${esc(r.url)}">${s}</a>`;
+    if(r.b) return '<b>'+s+'</b>'; if(r.i) return '<i>'+s+'</i>'; if(r.code) return '<code>'+s+'</code>';
+    return s;
+  }).join('');
+}
+function mdHtml(md){
+  const B=blocks(md); let h='', lijst=null;
+  const sluit=()=>{ if(lijst){ h+=`</${lijst}>`; lijst=null; } };
+  for(const b of B){
+    if(b.k==='li'||b.k==='ol'){ const tag=b.k==='li'?'ul':'ol'; if(lijst!==tag){ sluit(); h+=`<${tag}>`; lijst=tag; } h+='<li>'+runsHtml(b.t)+'</li>'; continue; }
+    sluit();
+    if(b.k==='h') h+=`<h${b.n}>${runsHtml(b.t)}</h${b.n}>`;
+    else if(b.k==='hr') h+='<hr>';
+    else if(b.k==='q') h+='<blockquote>'+runsHtml(b.t)+'</blockquote>';
+    else h+='<p>'+runsHtml(b.t)+'</p>';
+  }
+  sluit(); return h;
+}
+function linksIn(body){ const s=new Set(); const re=/\[\[([^\]|]+?)(?:\|[^\]]+?)?\]\]/g; let m; while((m=re.exec(body||''))) s.add(norm(m[1])); return s; }
+function backlinks(title){ const n=norm(title); if(!n) return []; return sortPages(PAGES.filter(p=>p.slug!==(CUR&&CUR.slug) && linksIn(p.body).has(n))); }
+
+/* ---------------- tekenen ---------------- */
+function paintTexts(){
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=T(e.dataset.tp));
+  const f=$('filter'), fv=f.value; f.innerHTML=`<option value="">${esc(T('allcats'))}</option>`+CATS.map(c=>`<option value="${c}">${esc(catNaam(c))}</option>`).join(''); f.value=fv;
+  const c=$('cat'), cv=c.value; c.innerHTML=CATS.map(x=>`<option value="${x}">${esc(catNaam(x))}</option>`).join(''); c.value=cv||'Overig';
+  document.documentElement.lang = EN?'en':'nl';
+}
+function shown(){
+  const q=norm($('zoek').value), f=$('filter').value;
+  return sortPages(PAGES.filter(p=>(!f||p.cat===f) && (!q || norm(p.title).includes(q) || norm(p.body).includes(q))));
+}
+function paintList(){
+  const L=shown(), ul=$('lijst');
+  if(!PAGES.length){ ul.innerHTML=`<div class="leeg">${esc(T('nopages'))}</div>`; }
+  else if(!L.length){ ul.innerHTML=`<div class="leeg">${esc(T('nofind'))}</div>`; }
+  else ul.innerHTML=L.map(p=>`<li data-slug="${esc(p.slug)}" class="${CUR&&CUR.slug===p.slug?'on':''}"><span class="lt">${esc(p.title)}</span><span class="badge c-${esc(p.cat)}">${esc(catNaam(p.cat))}</span></li>`).join('');
+  $('tel').textContent = PAGES.length+' '+(PAGES.length===1?T('page'):T('pages'))+'  \u00b7';
+  $('pad').textContent = MAP; $('pad').title = MAP;
+}
+function paintWork(){
+  const has=!!CUR;
+  ['titel','cat','mLees','mBewerk','bSave','bDel','bLink'].forEach(id=>$(id).disabled=!has);
+  $('balk').style.visibility = has?'visible':'hidden';
+  $('mLees').classList.toggle('on',MODE==='read'); $('mBewerk').classList.toggle('on',MODE==='edit');
+  $('bDel').disabled = !has || !CUR.slug;
+  const v=$('vlak');
+  if(!has){ v.innerHTML=`<div class="welkom">${T('welcome')}</div>`; return; }
+  if(MODE==='edit'){
+    v.innerHTML='<textarea id="tekst" spellcheck="true"></textarea>';
+    const ta=$('tekst'); ta.value=CUR.body; ta.oninput=e=>{ CUR.body=ta.value; zetDirty(true); const p=ta.selectionStart; if(e.inputType&&e.inputType.startsWith('insert') && ta.value.slice(p-2,p)==='[[' && ta.value.slice(p,p+2)!==']]') kiesLink(true); };
+    ta.focus();
+  } else {
+    const bl=backlinks(CUR.title);
+    v.innerHTML=`<div class="lees"><div class="titel">${esc(CUR.title||T('untitled'))}</div><span class="badge c-${esc(CUR.cat)}">${esc(catNaam(CUR.cat))}</span>`+
+      (CUR.body.trim()? mdHtml(CUR.body) : `<p class="leegtekst">${esc(T('emptybody'))}</p>`)+'</div>'+
+      `<div class="terug"><h4>${esc(T('backlinks'))}</h4>`+(bl.length? `<div class="chips">${bl.map(p=>`<span class="chip" data-wiki="${esc(p.title)}">${esc(p.title)}</span>`).join('')}</div>` : `<span style="color:var(--mute)">${esc(T('nobacklinks'))}</span>`)+'</div>';
+  }
+}
+function zetDirty(d){ DIRTY=d; document.title='DraveCodex'+(CUR?' \u2014 '+(CUR.title||T('untitled')):'')+(d?' *':''); }
+
+/* ---------------- modals ---------------- */
+function modal(html){ $('sheet').innerHTML=html; $('modal').classList.add('on'); }
+function sluit(){ $('modal').classList.remove('on'); }
+$('modal').addEventListener('mousedown',e=>{ if(e.target.id==='modal') sluit(); });
+function vraag(titel, tekst, knoppen){ // knoppen: [[label, fn, hoofd?]]
+  modal(`<h2>${esc(titel)}</h2><p>${tekst}</p><div class="knoppen">`+knoppen.map((k,i)=>`<button class="btn${k[2]?' hoofd':''}" data-i="${i}">${esc(k[0])}</button>`).join('')+'</div>');
+  $('sheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ sluit(); const f=knoppen[+b.dataset.i][1]; if(f) f(); });
+}
+/** Eerst vragen of de wijzigingen bewaard moeten worden, dan verder. */
+function eerstBewaren(daarna){
+  if(!DIRTY||!CUR){ daarna(); return; }
+  vraag(T('unsaved'), esc(T('askSave')), [[T('cancel'),null],[T('nosave'),()=>{ zetDirty(false); daarna(); }],[T('dosave'),()=>{ if(bewaar()) { WACHT=daarna; } },1]]);
+}
+let WACHT=null;
+
+/* ---------------- acties ---------------- */
+function open(slug){
+  eerstBewaren(()=>{
+    const p=PAGES.find(x=>x.slug===slug); if(!p) return;
+    CUR={slug:p.slug,title:p.title,cat:p.cat,body:p.body,oud:p.title};
+    MODE='read'; $('titel').value=CUR.title; $('cat').value=CATS.includes(CUR.cat)?CUR.cat:'Overig';
+    zetDirty(false); paintList(); paintWork();
+  });
+}
+function gaNaarTitel(t){
+  const p=byTitle(t);
+  if(p){ open(p.slug); return; }
+  vraag(T('missing'), '<b>'+esc(t)+'</b>', [[T('cancel'),null],[T('create'),()=>nieuw(t),1]]);
+}
+function nieuw(titel){
+  eerstBewaren(()=>{
+    const f=$('filter').value; const cat=f||'NPC';
+    CUR={slug:'',title:titel||'',cat,body:sjabloon(cat),oud:''};
+    $('titel').value=CUR.title; $('cat').value=cat; MODE='edit';
+    zetDirty(true); paintList(); paintWork();
+    if(!titel) $('titel').focus();
+  });
+}
+function bewaar(quit){
+  if(!CUR) return false;
+  CUR.title=$('titel').value.trim(); CUR.cat=$('cat').value;
+  if(!CUR.title){ toast(T('needtitle')); $('titel').focus(); return false; }
+  const oudeTitel=CUR.oud, nieuweTitel=CUR.title;
+  // links in andere pagina's die naar de oude titel wijzen
+  let anderen=[];
+  if(oudeTitel && norm(oudeTitel)!==norm(nieuweTitel)) anderen=PAGES.filter(p=>p.slug!==CUR.slug && linksIn(p.body).has(norm(oudeTitel)));
+  send('save',{old:CUR.slug,title:CUR.title,cat:CUR.cat,body:CUR.body,quit:!!quit});
+  if(anderen.length && !quit){
+    NA_OPSLAAN=()=>vraag(T('relink'), esc(T('relinkq'))+'<br><br>'+anderen.map(p=>'\u2022 '+esc(p.title)).join('<br>'), [[T('no'),null],[T('yes'),()=>herlink(anderen,oudeTitel,nieuweTitel),1]]);
+  }
+  return true;
+}
+let NA_OPSLAAN=null;
+function herlink(lijst, oud, nieuw){
+  const re=new RegExp('\\[\\[\\s*'+oud.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*(\\|[^\\]]*)?\\]\\]','gi');
+  lijst.forEach(p=>{ const body=p.body.replace(re,(_,lab)=>'[['+nieuw+(lab||'')+']]'); send('save',{old:p.slug,title:p.title,cat:p.cat,body,quiet:true}); });
+  send('reload',{select:CUR?CUR.slug:''});
+}
+function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display='none',2600); }
+
+
+/* ---------------- verwijzing kiezen ---------------- */
+function kiesLink(naHaken){
+  if(!CUR) return;
+  if(MODE!=='edit'){ MODE='edit'; paintWork(); }
+  const ta=$('tekst'); const a=ta.selectionStart, b=ta.selectionEnd;
+  const gekozen = ta.value.slice(a,b).trim();
+  let sel=0, items=[];
+  modal(`<div class="kiezer"><h2>${esc(T('linkTitle'))}</h2><input type="text" id="kZoek" placeholder="${esc(T('linkSearch'))}"><ul id="kLijst"></ul><div class="hint">${esc(T('linkHint'))}</div>
+    <div class="knoppen"><button class="btn" id="kAnn">${esc(T('cancel'))}</button></div></div>`);
+  const teken=()=>{
+    const q=norm($('kZoek').value);
+    const pagina=sortPages(PAGES.filter(p=>p.slug!==CUR.slug && (!q || norm(p.title).includes(q))));
+    items=pagina.map(p=>({t:p.title,cat:p.cat}));
+    const typ=$('kZoek').value.trim();
+    if(typ && !byTitle(typ)) items.push({t:typ,nieuw:1});
+    if(sel>=items.length) sel=Math.max(0,items.length-1);
+    $('kLijst').innerHTML = items.length ? items.map((it,i)=>`<li data-i="${i}" class="${i===sel?'on':''}${it.nieuw?' nw':''}"><span class="lt">${it.nieuw?esc(T('linkNew'))+' <b>'+esc(it.t)+'</b>':esc(it.t)}</span>${it.nieuw?'':`<span class="badge c-${esc(it.cat)}">${esc(catNaam(it.cat))}</span>`}</li>`).join('')
+      : `<div class="leeg">${esc(T('linkNone'))}</div>`;
+    const on=$('kLijst').querySelector('li.on'); if(on) on.scrollIntoView({block:'nearest'});
+  };
+  const plaats=it=>{
+    sluit();
+    let start=a, eind=b, txt=ta.value;
+    if(naHaken && txt.slice(start-2,start)==='[[') start-=2;
+    const label = gekozen && norm(gekozen)!==norm(it.t) ? '|'+gekozen : '';
+    const link='[['+it.t+label+']]';
+    ta.value=txt.slice(0,start)+link+txt.slice(eind);
+    const pos=start+link.length; ta.focus(); ta.setSelectionRange(pos,pos);
+    CUR.body=ta.value; zetDirty(true);
+  };
+  $('kZoek').oninput=()=>{ sel=0; teken(); };
+  $('kZoek').onkeydown=e=>{
+    if(e.key==='ArrowDown'){ e.preventDefault(); sel=Math.min(items.length-1,sel+1); teken(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); sel=Math.max(0,sel-1); teken(); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(items[sel]) plaats(items[sel]); }
+    else if(e.key==='Escape'){ e.preventDefault(); sluit(); ta.focus(); }
+  };
+  $('kLijst').onclick=e=>{ const li=e.target.closest('li[data-i]'); if(li) plaats(items[+li.dataset.i]); };
+  $('kAnn').onclick=()=>{ sluit(); ta.focus(); };
+  if(gekozen && !naHaken) $('kZoek').value=gekozen;
+  teken(); $('kZoek').focus();
+}
+
+/* ---------------- vanuit Rust ---------------- */
+window.DC = {
+  load(d){
+    PAGES=d.pages||[]; MAP=d.map||'';
+    if(d.select){ const p=PAGES.find(x=>x.slug===d.select); if(p){ CUR={slug:p.slug,title:p.title,cat:p.cat,body:p.body,oud:p.title}; $('titel').value=CUR.title; $('cat').value=CATS.includes(CUR.cat)?CUR.cat:'Overig'; } }
+    else if(CUR && CUR.slug && !PAGES.find(x=>x.slug===CUR.slug)) { CUR=null; zetDirty(false); }
+    paintList(); paintWork();
+  },
+  saved(slug){
+    MODE='read'; zetDirty(false); toast(T('saved')); paintWork();
+    if(NA_OPSLAAN){ const f=NA_OPSLAAN; NA_OPSLAAN=null; f(); }
+    if(WACHT){ const f=WACHT; WACHT=null; f(); }
+  },
+  toast,
+  busy(on){ $('bezig').style.display=on?'flex':'none'; },
+  vraagSluiten(){
+    if(!DIRTY||!CUR){ send('quit'); return; }
+    vraag(T('unsaved'), esc(T('askSave')), [[T('cancel'),null],[T('nosave'),()=>send('quit')],[T('dosave'),()=>bewaar(true),1]]);
+  },
+};
+
+/* ---------------- PDF: elke bladzijde tekenen als beeld ---------------- */
+const PW=1240, PH=1754, MX=110, MT=120, MB=120;
+function maakPdf(lijst){
+  if(!lijst.length){ toast(T('pdfNone')); return; }
+  DC.busy(true); $('bezig').textContent=T('pdfBusy');
+  setTimeout(()=>{
+    try{
+      const geordend=[]; CATS.concat(['?']).forEach(c=>{ sortPages(lijst.filter(p=>c==='?'?!CATS.includes(p.cat):p.cat===c)).forEach(p=>geordend.push(p)); });
+      // 1e ronde: tellen hoeveel bladzijden elke pagina kost
+      const tel=new Teken(true); const start=[];
+      geordend.forEach(p=>{ start.push(tel.n); tel.pagina(p); });
+      const proef=new Teken(true); proef.voorblad(geordend, geordend.map(()=>0), 1);
+      const inhoudBladen = proef.n;
+      // 2e ronde: echt tekenen
+      const t=new Teken(false); t.voorblad(geordend, start.map(s=>s+inhoudBladen+1), inhoudBladen);
+      geordend.forEach(p=>t.pagina(p));
+      t.klaar();
+      const naam = (MAP.split(/[\\/]/).filter(Boolean).pop()||'Codex');
+      send('export_pdf',{pages:t.beelden, name:'Codex - '+naam});
+    }catch(e){ DC.busy(false); toast('PDF: '+e.message); }
+  },60);
+}
+class Teken{
+  constructor(droog){ this.droog=droog; this.huidig=''; this.n=0; this.beelden=[]; this.c=document.createElement('canvas'); this.c.width=PW; this.c.height=PH; this.g=this.c.getContext('2d'); this.y=0; this.kopje=''; }
+  nieuwBlad(kop){
+    if(this.n>0) this.sluitBlad();
+    this.n++; this.y=MT; this.kopje=kop||''; const g=this.g;
+    g.fillStyle='#fff'; g.fillRect(0,0,PW,PH);
+  }
+  sluitBlad(){
+    if(this.droog) return; const g=this.g;
+    g.fillStyle='#8a8f99'; g.font='22px "Segoe UI", sans-serif'; g.textAlign='center'; g.fillText(String(this.n), PW/2, PH-60); g.textAlign='left';
+    if(this.kopje){ g.textAlign='right'; g.fillText(this.kopje, PW-MX, 70); g.textAlign='left'; }
+    this.beelden.push(this.c.toDataURL('image/jpeg',0.9));
+  }
+  klaar(){ this.sluitBlad(); }
+  font(r,size){ return (r.i?'italic ':'')+(r.b||r.wiki||r.kop?'bold ':'')+size+'px '+(r.code?'Consolas, monospace':'"Segoe UI", sans-serif'); }
+  plek(h){ if(this.y+h>PH-MB) { this.nieuwBlad(this.huidig); return true; } return false; }
+  // tekst met opmaak afbreken binnen de breedte
+  alinea(rs, size, x, w, kleur, lh, kop){
+    const g=this.g, woorden=[];
+    rs.forEach(r=>{ r=Object.assign({},r,{kop}); String(r.t).split(/(\s+)/).forEach(s=>{ if(s) woorden.push({s,r}); }); });
+    let regel=[], bw=0; const regels=[];
+    for(const wd of woorden){
+      g.font=this.font(wd.r,size); const ww=g.measureText(wd.s).width;
+      if(/^\s+$/.test(wd.s)){ if(regel.length){ regel.push({s:' ',r:wd.r,w:g.measureText(' ').width}); bw+=g.measureText(' ').width; } continue; }
+      if(bw+ww>w && regel.length){ while(regel.length && regel[regel.length-1].s===' ') regel.pop(); regels.push(regel); regel=[]; bw=0; }
+      if(ww>w){ // heel lang woord: hakken
+        let rest=wd.s; while(rest){ let k=rest.length; while(k>1 && g.measureText(rest.slice(0,k)).width>w) k--; regels.push([{s:rest.slice(0,k),r:wd.r,w:g.measureText(rest.slice(0,k)).width}]); rest=rest.slice(k); }
+        continue;
+      }
+      regel.push({s:wd.s,r:wd.r,w:ww}); bw+=ww;
+    }
+    if(regel.length) regels.push(regel);
+    const LH=Math.round(size*lh);
+    regels.forEach(rg=>{
+      this.plek(LH);
+      if(!this.droog){ let xx=x; rg.forEach(st=>{ g.font=this.font(st.r,size); g.fillStyle=st.r.wiki?'#1f5f9e':st.r.url?'#1f5f9e':kleur; g.fillText(st.s,xx,this.y+size); if(st.r.wiki||st.r.url){ g.fillRect(xx,this.y+size+4,st.w,2); } xx+=st.w; }); }
+      this.y+=LH;
+    });
+  }
+  voorblad(lijst, nummers, bladen){
+    this.nieuwBlad(); const g=this.g;
+    const naam=(MAP.split(/[\\/]/).filter(Boolean).pop()||'Codex');
+    if(!this.droog){
+      g.fillStyle='#16161b'; g.fillRect(0,0,PW,230);
+      if(LOGO_IMG && LOGO_IMG.complete) g.drawImage(LOGO_IMG, MX, 55, 120, 120);
+      g.fillStyle='#fff'; g.font='bold 64px "Segoe UI", sans-serif'; g.fillText('Codex', MX+150, 118);
+      g.fillStyle='#c9ccd6'; g.font='30px "Segoe UI", sans-serif'; g.fillText(naam+'  \u00b7  '+new Date().toLocaleDateString(EN?'en-GB':'nl-NL')+'  \u00b7  '+lijst.length+' '+(lijst.length===1?T('page'):T('pages')), MX+150, 168);
+    }
+    this.y=300;
+    if(!this.droog){ g.fillStyle='#111'; g.font='bold 44px "Segoe UI", sans-serif'; g.fillText(T('contents'), MX, this.y+44); }
+    this.y+=90;
+    let laatsteCat=null;
+    lijst.forEach((p,i)=>{
+      if(p.cat!==laatsteCat){ laatsteCat=p.cat; this.plek(96); this.y+=20; if(!this.droog){ g.fillStyle='#1f5f9e'; g.font='bold 32px "Segoe UI", sans-serif'; g.fillText(catNaam(p.cat), MX, this.y+32); } this.y+=56; }
+      this.plek(48);
+      if(!this.droog){
+        g.font='28px "Segoe UI", sans-serif'; g.fillStyle='#222';
+        let t=p.title; while(g.measureText(t).width>PW-2*MX-160 && t.length>3) t=t.slice(0,-2);
+        if(t!==p.title) t=t.slice(0,-1)+'\u2026';
+        g.fillText(t, MX+30, this.y+30);
+        const nr=String(nummers[i]); g.textAlign='right'; g.fillText(nr, PW-MX, this.y+30); g.textAlign='left';
+        const tw=g.measureText(t).width, nw=g.measureText(nr).width; g.fillStyle='#b8bcc6';
+        for(let x=MX+30+tw+16; x<PW-MX-nw-16; x+=14) g.fillRect(x, this.y+26, 3, 3);
+      }
+      this.y+=48;
+    });
+    while(this.n<bladen){ this.nieuwBlad(); }
+    if(!this.droog){ g.fillStyle='#8a8f99'; g.font='22px "Segoe UI", sans-serif'; g.fillText(T('madeWith')+' \u2014 dravenlock.nl', MX, PH-60); }
+  }
+  pagina(p){
+    this.nieuwBlad(''); this.huidig=p.title; const g=this.g, W=PW-2*MX;
+    // titel + categorie
+    this.alinea([{t:p.title}], 56, MX, W, '#111', 1.2, true);
+    if(!this.droog){ g.font='bold 24px "Segoe UI", sans-serif'; const cw=g.measureText(catNaam(p.cat)).width+28; g.fillStyle='#e6ecf5'; g.fillRect(MX,this.y+6,cw,38); g.fillStyle='#1f5f9e'; g.fillText(catNaam(p.cat),MX+14,this.y+33); }
+    this.y+=64;
+    if(!this.droog){ g.fillStyle='#d5d9e0'; g.fillRect(MX,this.y,W,3); }
+    this.y+=26;
+    const B=blocks(p.body); let olnr=0;
+    if(!B.length) this.alinea([{t:T('emptybody'),i:1}],28,MX,W,'#777',1.5);
+    for(const b of B){
+      if(b.k!=='ol') olnr=0;
+      if(b.k==='h'){ const sz=[0,44,38,33,30,28,28][b.n]; this.y+=Math.round(sz*0.6); this.plek(sz*2.4); this.alinea(runs(b.t),sz,MX,W,b.n===2?'#1f5f9e':'#111',1.3,true); this.y+=6; }
+      else if(b.k==='hr'){ this.plek(40); if(!this.droog){ g.fillStyle='#d5d9e0'; g.fillRect(MX,this.y+18,W,2); } this.y+=40; }
+      else if(b.k==='li'||b.k==='ol'){
+        const teken = b.k==='li' ? '\u2022' : (b.n||++olnr)+'.';
+        this.plek(42); if(!this.droog){ g.font='bold 30px "Segoe UI", sans-serif'; g.fillStyle='#1f5f9e'; g.fillText(teken,MX+8,this.y+30); }
+        this.alinea(runs(b.t),30,MX+50,W-50,'#222',1.45); this.y+=4;
+      }
+      else if(b.k==='q'){ const y0=this.y, n0=this.n; this.alinea(runs(b.t).map(r=>Object.assign({},r,{i:1})),30,MX+28,W-28,'#555',1.45); if(!this.droog && this.n===n0){ g.fillStyle='#e3b04b'; g.fillRect(MX,y0,6,this.y-y0); } this.y+=10; }
+      else { this.alinea(runs(b.t),30,MX,W,'#222',1.5); this.y+=14; }
+    }
+    // terugverwijzingen
+    const bl=sortPages(PAGES.filter(x=>x.slug!==p.slug && linksIn(x.body).has(norm(p.title))));
+    if(bl.length){
+      this.y+=20; this.plek(110);
+      if(!this.droog){ g.fillStyle='#d5d9e0'; g.fillRect(MX,this.y,W,2); }
+      this.y+=18;
+      this.alinea([{t:T('backlinks')+' ',b:1},{t:bl.map(x=>x.title).join(', ')}],24,MX,W,'#555',1.45);
+    }
+  }
+}
+let LOGO_IMG=null;
+
+/* ---------------- knoppen ---------------- */
+$('logo').src = cfg.logo||''; $('ver').textContent='v'+(cfg.version||'');
+if(cfg.logo){ LOGO_IMG=new Image(); LOGO_IMG.src=cfg.logo; }
+$('lijst').addEventListener('click',e=>{ const li=e.target.closest('li[data-slug]'); if(li) open(li.dataset.slug); });
+$('vlak').addEventListener('click',e=>{
+  const a=e.target.closest('[data-wiki],[data-url]'); if(!a) return; e.preventDefault();
+  if(a.dataset.wiki) gaNaarTitel(a.dataset.wiki); else send('open_url',{url:a.dataset.url});
+});
+$('zoek').oninput=paintList; $('filter').onchange=paintList;
+$('bNieuw').onclick=()=>nieuw('');
+$('bSave').onclick=()=>bewaar();
+$('bLink').onclick=()=>kiesLink(false);
+$('bDel').onclick=()=>{ if(CUR&&CUR.slug) eerstBewaren(()=>send('delete',{slug:CUR.slug,title:CUR.title})); };
+$('mLees').onclick=()=>{ if(!CUR) return; CUR.title=$('titel').value; MODE='read'; paintWork(); };
+$('mBewerk').onclick=()=>{ if(!CUR) return; MODE='edit'; paintWork(); };
+$('titel').oninput=()=>{ if(CUR){ CUR.title=$('titel').value; zetDirty(true); } };
+$('cat').onchange=()=>{
+  if(!CUR) return; const nc=$('cat').value; const oudSj=sjabloon(CUR.cat);
+  if(!CUR.body.trim() || CUR.body===oudSj){ CUR.body=sjabloon(nc); }
+  CUR.cat=nc; zetDirty(true); paintWork();
+};
+$('bMap').onclick=()=>eerstBewaren(()=>{ CUR=null; zetDirty(false); send('choose_folder'); });
+$('bOpenMap').onclick=()=>send('open_folder');
+$('bPdf').onclick=()=>{
+  const n=shown().length;
+  vraag(T('pdfTitle'), '', []);
+  $('sheet').innerHTML=`<h2>${esc(T('pdfTitle'))}</h2>
+    <label><input type="radio" name="sc" value="all" checked> ${esc(T('pdfAll'))} (${PAGES.length})</label>
+    <label><input type="radio" name="sc" value="shown"> ${esc(T('pdfShown'))} (${n})</label>
+    <div class="knoppen"><button class="btn" id="pC">${esc(T('cancel'))}</button><button class="btn hoofd" id="pG">${esc(T('pdfMake'))}</button></div>`;
+  $('modal').classList.add('on');
+  $('pC').onclick=sluit;
+  $('pG').onclick=()=>{ const s=document.querySelector('input[name=sc]:checked').value; sluit(); maakPdf(s==='all'?PAGES:shown()); };
+};
+$('bSet').onclick=()=>{
+  modal(`<h2>${esc(T('settings'))}</h2>
+    <label>${esc(T('lang'))} <select id="sLang"><option value="">${esc(T('auto'))}</option><option value="nl">${esc(T('dutch'))}</option><option value="en">${esc(T('english'))}</option></select></label>
+    <label><input type="checkbox" id="sUpd"> ${esc(T('upd'))}</label>
+    <div class="knoppen"><button class="btn hoofd" id="sOk">${esc(T('close'))}</button></div>`);
+  $('sLang').value=cfg.lang||''; $('sUpd').checked=cfg.update_auto!==false;
+  $('sLang').onchange=()=>{ cfg.lang=$('sLang').value; send('cfg',{key:'lang',value:cfg.lang}); EN = cfg.lang==='en'?true:cfg.lang==='nl'?false:!cfg.sysnl; paintTexts(); paintList(); paintWork(); $('bSet').onclick(); };
+  $('sUpd').onchange=()=>{ cfg.update_auto=$('sUpd').checked; send('cfg',{key:'update_auto',value:cfg.update_auto}); };
+  $('sOk').onclick=sluit;
+};
+const GIDS = {
+nl:`<h2>DraveCodex \u2014 Snelgids</h2>
+<p>DraveCodex is je <b>offline campagne-wiki</b>. Je maakt pagina\u2019s voor NPC\u2019s, locaties, items, sessies en lore, en je linkt ze aan elkaar. Alles staat als gewone tekstbestanden (.md) in je codex-map. Geen internet nodig.</p>
+<h3>Aan de slag</h3><ul><li>Klik op <b>+ Nieuwe pagina</b>. Geef een titel en kies een categorie.</li><li>Elke categorie geeft je meteen een <b>sjabloon</b> met kopjes (bijvoorbeeld bij een NPC: Uiterlijk, Karakter, Geheimen).</li><li>Klik op <b>Opslaan</b> (of <code>Ctrl+S</code>).</li></ul>
+<h3>Pagina\u2019s aan elkaar linken</h3><ul><li>Klik in het schrijfvak op <b>\u{1F517} Verwijzen naar\u2026</b> (of <code>Ctrl+K</code>) en kies een pagina uit de lijst. Of typ zelf <code>[[</code>: dan springt de lijst ook open.</li><li>Zelf typen kan ook: <code>[[De Herberg]]</code>.</li><li>Andere tekst tonen: <code>[[De Herberg|de herberg]]</code>.</li><li>In <b>Lezen</b> klik je op de link. Een <span style="color:var(--bad)">rode</span> link bestaat nog niet: klik erop om hem aan te maken.</li><li>Onder elke pagina zie je <b>Wie verwijst hierheen?</b></li><li>Verander je een titel, dan kan DraveCodex de links in andere pagina\u2019s meteen aanpassen.</li></ul>
+<h3>Opmaak</h3><ul><li><code># Kop</code>, <code>## Subkop</code></li><li><code>**vet**</code>, <code>*schuin*</code></li><li><code>- opsomming</code>, <code>1. genummerd</code>, <code>&gt; citaat</code></li></ul>
+<h3>PDF maken</h3><p>Klik op <b>PDF maken</b>: je hele codex in \u00e9\u00e9n boekje met inhoudsopgave en grote letters. Handig om te printen of mee aan tafel te nemen.</p>
+<h3>Sneltoetsen</h3><p><code>Ctrl+S</code> opslaan \u00b7 <code>Ctrl+N</code> nieuwe pagina \u00b7 <code>Ctrl+E</code> lezen/bewerken \u00b7 <code>Ctrl+F</code> zoeken \u00b7 <code>Ctrl+K</code> verwijzen naar\u2026 \u00b7 <code>Ctrl+P</code> PDF</p>
+<h3>Tips</h3><ul><li><b>Map kiezen</b>: een andere codex-map, bijvoorbeeld \u00e9\u00e9n per campagne.</li><li>Verwijderde pagina\u2019s gaan naar de <b>prullenbak</b>, dus je kunt ze terughalen.</li><li>Tekst te klein? Gebruik <b>A+</b> rechtsonder.</li></ul>
+<p>Vragen of een tip? service@dravenlock.nl</p>`,
+en:`<h2>DraveCodex \u2014 Quick guide</h2>
+<p>DraveCodex is your <b>offline campaign wiki</b>. Make pages for NPCs, locations, items, sessions and lore, and link them together. Everything is stored as plain text files (.md) in your codex folder. No internet needed.</p>
+<h3>Getting started</h3><ul><li>Click <b>+ New page</b>. Give it a title and pick a category.</li><li>Each category gives you a <b>template</b> with headings (for an NPC: Looks, Personality, Secrets).</li><li>Click <b>Save</b> (or <code>Ctrl+S</code>).</li></ul>
+<h3>Linking pages</h3><ul><li>In the writing box, click <b>\u{1F517} Link to\u2026</b> (or <code>Ctrl+K</code>) and pick a page from the list. Or type <code>[[</code>: the list pops up too.</li><li>Typing it yourself works too: <code>[[The Inn]]</code>.</li><li>Show other text: <code>[[The Inn|the inn]]</code>.</li><li>In <b>Read</b> mode, click the link. A <span style="color:var(--bad)">red</span> link does not exist yet: click it to create it.</li><li>Below every page you see <b>What links here?</b></li><li>When you change a title, DraveCodex can update the links in other pages.</li></ul>
+<h3>Formatting</h3><ul><li><code># Heading</code>, <code>## Subheading</code></li><li><code>**bold**</code>, <code>*italic*</code></li><li><code>- list</code>, <code>1. numbered</code>, <code>&gt; quote</code></li></ul>
+<h3>Make PDF</h3><p>Click <b>Make PDF</b>: your whole codex in one booklet with contents and large print. Handy to print or bring to the table.</p>
+<h3>Shortcuts</h3><p><code>Ctrl+S</code> save \u00b7 <code>Ctrl+N</code> new page \u00b7 <code>Ctrl+E</code> read/edit \u00b7 <code>Ctrl+F</code> search \u00b7 <code>Ctrl+K</code> link to\u2026 \u00b7 <code>Ctrl+P</code> PDF</p>
+<h3>Tips</h3><ul><li><b>Choose folder</b>: another codex folder, e.g. one per campaign.</li><li>Deleted pages go to the <b>Recycle Bin</b>, so you can get them back.</li><li>Text too small? Use <b>A+</b> at the bottom right.</li></ul>
+<p>Questions or a tip? service@dravenlock.nl</p>`};
+$('bGids').onclick=()=>{ modal(GIDS[EN?'en':'nl']+`<div class="knoppen"><button class="btn hoofd" onclick="sluit()">${esc(T('close'))}</button></div>`); };
+$('bOver').onclick=()=>{ modal(`<h2>DraveCodex ${esc(cfg.version||'')}</h2>
+  <p>${EN?'Offline campaign wiki for D&amp;D and other role-playing games.':'Offline campagne-wiki voor D&amp;D en andere rollenspellen.'}</p>
+  <p>${EN?'Made by':'Gemaakt door'} <b>Roger &amp; Claudio</b> \u2014 Dravenlock</p>
+  <p>Contact: service@dravenlock.nl<br>${EN?'Free to use. A donation is very welcome:':'Gratis te gebruiken. Een donatie is van harte welkom:'} <a style="color:var(--accent);cursor:pointer" id="oDon">paypal.me/roger076</a></p>
+  <div class="knoppen"><button class="btn" id="oSite">dravenlock.nl</button><button class="btn hoofd" onclick="sluit()">${esc(T('close'))}</button></div>`);
+  $('oDon').onclick=()=>send('open_url',{url:'https://paypal.me/roger076'}); $('oSite').onclick=()=>send('open_url',{url:'https://dravenlock.nl'}); };
+$('don').onclick=()=>send('open_url',{url:'https://paypal.me/roger076'});
+let ZOOM = +cfg.zoom||1;
+$('zMin').onclick=()=>{ ZOOM=Math.max(0.8,Math.round((ZOOM-0.1)*10)/10); send('zoom',{f:ZOOM}); };
+$('zPlus').onclick=()=>{ ZOOM=Math.min(2.2,Math.round((ZOOM+0.1)*10)/10); send('zoom',{f:ZOOM}); };
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && $('modal').classList.contains('on')){ sluit(); return; }
+  if(!e.ctrlKey) return; const k=e.key.toLowerCase();
+  if(k==='s'){ e.preventDefault(); bewaar(); }
+  else if(k==='n'){ e.preventDefault(); nieuw(''); }
+  else if(k==='e'){ e.preventDefault(); if(CUR){ MODE=MODE==='edit'?'read':'edit'; paintWork(); } }
+  else if(k==='f'){ e.preventDefault(); $('zoek').focus(); $('zoek').select(); }
+  else if(k==='p'){ e.preventDefault(); $('bPdf').onclick(); }
+  else if(k==='k'){ e.preventDefault(); kiesLink(false); }
+});
+
+/* updates */
+function newer(a,b){ const x=a.split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false; } return false; }
+setTimeout(()=>{ if(cfg.update_auto===false) return; fetch('https://api.github.com/repos/mbrv4ever/DraveCodex/releases/latest').then(r=>r.ok?r.json():null).then(d=>{ const tag=d&&(d.tag_name||'').replace(/^[vV]/,''); if(tag && newer(tag,cfg.version)){
+  modal(`<h2>${esc(T('updNew'))}</h2><p>DraveCodex <b>${esc(tag)}</b> (${EN?'you have':'jij hebt'} ${esc(cfg.version)})</p><div class="knoppen"><button class="btn" id="uNooit">${esc(T('updNever'))}</button><button class="btn" onclick="sluit()">${esc(T('later'))}</button><button class="btn hoofd" id="uDl">${esc(T('updDl'))}</button></div>`);
+  $('uDl').onclick=()=>{ send('open_url',{url:d.html_url||'https://github.com/mbrv4ever/DraveCodex/releases/latest'}); sluit(); };
+  $('uNooit').onclick=()=>{ send('cfg',{key:'update_auto',value:false}); sluit(); }; } }).catch(()=>{}); },3000);
+
+paintTexts(); paintList(); paintWork();
+send('ready');
+</script>
+</body>
+</html>
